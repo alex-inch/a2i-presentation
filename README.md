@@ -1,64 +1,144 @@
-# A2I presentations in Typst
+# A2I presentations with Touying
 
-A reusable A2I theme for Typst 0.15.1 or later, using native Typst with no package dependencies. It follows the supplied Beamer design: 16:9 slides, Oxford blue, Charter text, A2I header branding, and page numbers.
+An A2I theme for **Touying 0.8.0** and Typst 0.15.1 or later. It preserves the Beamer template's Oxford blue, logos, title artwork, and 16:9 format. Touying handles headings, slides, reveals, and numbering.
 
-## Start writing
+## Start a presentation
 
-Open `starter.typ`, replace its metadata, and edit the slides. The document wrapper creates the title slide automatically:
-
-```typst
-#import "a2i.typ": a2i, slide, closing-slide
-
-#show: a2i.with(
-  title: [Your presentation title],
-  author: "Your name",
-  affiliation: [Applied Artificial Intelligence Lab],
-  date: [October 2026],
-  font: "Charter",
-)
-
-#slide("A clear title", subtitle: [An optional subtitle])[
-  Ordinary Typst markup works here.
-
-  - First point
-  - Second point
-    - A supporting detail
-
-  $ hat(pi): s arrow a $
-]
-
-#closing-slide(body: [Questions?])
-```
-
-Compile or watch from this folder:
+Each presentation and its images live together under `presentations/`. Copy the starter folder from the repository root:
 
 ```sh
-typst compile starter.typ output/pdf/starter.pdf
-typst watch starter.typ output/pdf/starter.pdf
-typst compile example.typ output/pdf/example.pdf
+cp -R presentations/starter presentations/my-talk
+typst watch --root . presentations/my-talk/starter.typ output/pdf/my-talk.pdf
 ```
 
-`example.typ` converts the original December 2021 research presentation, preserving its **eight** slides, wording, equations, footnotes, and photographs. The research content is retained as a historical example. The title artwork has GOALS removed from the actual working asset; there is no runtime mask. The original `beamer.zip` is retained separately.
+Edit the copied source. You can rename the file; its imports and local images will still work.
 
-## Layout helpers
+```typst
+#import "@preview/touying:0.8.0": *
+#import "/a2i.typ": a2i-theme, title-slide, focus-slide
 
-| Helper | Purpose |
-| --- | --- |
-| `a2i(title:, author:, affiliation:, date:, font:)` | Document setup and automatic title slide. `author` is a string; other visible metadata accepts content. |
-| `slide(title, subtitle: none, text-size: 20pt, align: horizon)[body]` | Branded content slide; `align: top` aligns content at the top. |
-| `title-slide(title:, author:, affiliation:, date:)` | Additional title slide, when needed. Import it explicitly. |
-| `closing-slide(body: [Thank you!], background: none)` | Closing message on Oxford blue, or a supplied image path. |
+#show: a2i-theme.with(
+  font: "Charter",
+  config-info(
+    title: [Your presentation title],
+    author: [Your name],
+    institution: [Applied Artificial Intelligence Lab],
+    date: [October 2026],
+  ),
+)
 
-Use Typst's `grid` for columns, `image` for pictures, and `footnote` for references; the starter demonstrates these. For conditional probabilities, write `pi_theta (a mid(|) s)`: the space after the script keeps the argument outside the subscript.
+#title-slide()
 
-Content slides reserve space for the logo, heading, and footnotes. Numbering uses physical pages, so the first content slide is page 2; title and closing slides hide their numbers. Long headings may wrap in the header. Keep headings within its height and shorten or explicitly break long title-page text within the left column.
+== Your first slide
 
-Content is not automatically shrunk. Typst may continue oversized content onto another page: split a dense slide or limit image dimensions explicitly. The converted example uses 18.5-20pt body sizes to fit the original dense slides. Re-render after substantial changes.
+The first idea.
 
-## Future Touying or Typslides support
+#pause
 
-`a2i-brand.typ` owns the colours, dimensions, typography, logos, header/footer components, and title artwork. It does **not** create pages, insert page breaks, or manage slide counters. `a2i.typ` supplies the current native slide engine.
+The next idea, revealed on a click.
 
-A future package adapter should import the brand module directly, use its components in the package's theme hooks, and let the package control slide creation, overlays, and counters. This will require an adapter and changes to deck setup; it is not a drop-in import switch. Do not combine both engines' document wrappers.
+== Another slide
 
-[Touying](https://typst.app/universe/package/touying/) is the recommended candidate for `pause`, `uncover`, `only`, and staged equation/diagram reveals. In the normal paged workflow, these are successive page states advanced by presentation controls; smooth timed animation depends on the export/presenter. [Typslides](https://typst.app/universe/package/typslides/) focuses on simpler slide layouts and themes. No external package is imported or downloaded by the supplied decks, and no animation API is implemented here.
+- First point
+- Second point
+
+#focus-slide[Questions?]
+```
+
+Use `== Heading` to start a slide. Top-level `= Section` headings organise the deck; `=== Subheading` headings belong inside a slide. The title slide is explicit: call `#title-slide()` after configuring the metadata.
+
+## Compile and present
+
+Run commands from the repository root:
+
+```sh
+typst compile --root . presentations/starter/starter.typ output/pdf/starter.pdf
+typst compile --root . presentations/example/example.typ output/pdf/example.pdf
+typst compile --root . presentations/rg-wm-hallucinations/starter.typ output/pdf/rg-wm-hallucinations.pdf
+```
+
+`--root .` allows presentations to import the shared theme as `/a2i.typ`. Set your editor's Typst project root to this repository too. In the web app, upload the shared theme files, `assets/`, and the presentation folders while preserving their structure.
+
+All package imports use Typst's normal cache. To download Touying and its dependencies initially, run this in a regular terminal:
+
+```sh
+typst eval '{ import "@preview/touying:0.8.0"; "Touying ready" }'
+```
+
+Typst downloads published packages on demand. There are no vendored package sources or custom package paths. See [Typst's package documentation](https://github.com/typst/packages#downloads).
+
+The web app detects the 16:9 pages automatically. Use **Present** or **View > Present**; built-in presentation mode requires Typst Pro. See [presentation mode](https://typst.app/docs/web-app/presentation-mode/).
+
+## Reveals and handouts
+
+Use Touying's `#pause`, `#uncover("2-")[...]`, `#only("2")[...]`, or `#item-by-item[...]` directly. Pauses produce additional PDF pages; the displayed slide number stays the same across reveal steps.
+
+The supplied sources read an optional `handout` input:
+
+```sh
+typst compile --root . presentations/starter/starter.typ output/pdf/starter-handout.pdf --input handout=true
+```
+
+For a new source, enable the same option by adding this argument to `a2i-theme.with(...)`:
+
+```typst
+config-common(handout: sys.inputs.at("handout", default: "false") == "true"),
+```
+
+Handout mode keeps the final reveal of each slide by default. The starter has five presentation pages and four handout pages. Its two numbered content slides are numbered 1 and 2; title and focus slides hide and freeze the slide counter. Footnotes follow Touying's default of restarting on each slide.
+
+See Touying's [reveal documentation](https://touying-typ.github.io/docs/tutorials/dynamic/simple) and [handout mode](https://touying-typ.github.io/docs/tutorials/dynamic/handout).
+
+## Typography and layouts
+
+Change the title-slide font size directly:
+
+```typst
+#title-slide(title-size: 30pt)
+```
+
+The default is 36pt. The title accepts ordinary styled Typst content, and `config-info` also supports an optional `subtitle`.
+
+Body text defaults to 20pt. For an individual dense slide, use Touying's standard `slide` function with a setting:
+
+```typst
+== A dense slide
+
+#slide(setting: body => text(size: 18pt, body))[
+  Your content.
+]
+```
+
+For columns, write `#cols[Left][Right]`, or use `#slide(composer: (3fr, 2fr))[Left][Right]` when you want unequal widths. Ordinary Typst lists, equations, images, and footnotes work inside slides.
+
+Content starts below the header and stays anchored across reveals. Touying's overflow detection is enabled for content slides; split an overfull slide or reduce its content before changing the font size. Absolutely positioned title/focus layouts do not use flow-based overflow detection.
+
+Charter is the default font and must be available on the compiling system. The verified portable alternative is **Libertinus Serif**, bundled with Typst. All supplied sources read a font input:
+
+```sh
+typst compile --root . presentations/starter/starter.typ output/pdf/starter.pdf --input 'font=Libertinus Serif'
+```
+
+You can also set `font: "Libertinus Serif"` in the theme configuration. Math uses the bundled New Computer Modern Math font. Run `typst fonts` to see local families; web font availability is separate.
+
+To finish with a photograph, construct the image beside your presentation and pass it through Touying's standard page configuration:
+
+```typst
+#focus-slide(config: config-page(
+  background: image("photo.jpg", width: 100%, height: 100%, fit: "cover"),
+))[Thank you!]
+```
+
+## Files and checks
+
+- `a2i.typ` defines the Touying theme and its A2I title/focus layouts.
+- `a2i-brand.typ` contains the colours, dimensions, typography, and visual components.
+- `presentations/starter/` is the folder to copy for new presentations.
+- `presentations/example/` preserves all eight slides of the original December 2021 Beamer example.
+- `presentations/rg-wm-hallucinations/` contains the migrated research presentation.
+
+GOALS is removed from the working title artwork. The original `beamer.zip` is retained separately.
+
+Run `python3 scripts/check.py` to compile the presentations with default and portable fonts, check handouts and 16:9 pagination, test a copied starter, and verify reveal numbering, equation counters, footnotes, and stable content placement. No package files are modified.
+
+The theme uses the [Touying theme API](https://touying-typ.github.io/docs/tutorials/build-your-own-theme). The old `a2i.with(...)`, positional `slide("Title")[...]`, and `closing-slide()` API has been replaced by the configuration and heading syntax above.

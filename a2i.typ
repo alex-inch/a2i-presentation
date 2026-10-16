@@ -1,56 +1,75 @@
-// Native Typst slide engine. Import a2i-brand.typ directly for other engines.
+// A2I theme for Touying. Slide parsing, reveals, and counters belong to Touying.
+#import "@preview/touying:0.8.0": *
 #import "a2i-brand.typ": *
 
-#let title-slide(title: [], author: "", affiliation: [], date: []) = page(
-  width: slide-width,
-  height: slide-height,
-  margin: 0pt,
-  header: none,
-  footer: none,
-  numbering: none,
-  background: a2i-title-artwork(),
-)[
-  #place(top + left, dx: side-margin, dy: 37mm,
-    a2i-title-content(title: title, author: author, affiliation: affiliation, date: date))
-]
-
-// The document wrapper creates the title slide automatically.
-#let a2i(title: [], author: "", affiliation: [], date: [], font: "Charter", body) = {
-  set document(title: title, author: author)
-  set page(width: slide-width, height: slide-height, fill: white)
-  a2i-style(font: font)[
-    #title-slide(title: title, author: author, affiliation: affiliation, date: date)
-    #body
-  ]
+#let a2i-theme(font: "Charter", ..args, body) = {
+  show: a2i-style.with(font: font)
+  show: touying-slides.with(
+    config-page(
+      width: slide-width,
+      height: slide-height,
+      margin: (left: side-margin, right: side-margin, top: 44mm, bottom: 15mm),
+      fill: white,
+      header: none,
+      footer: context place(top + right, dy: 6mm, a2i-footer(utils.slide-counter.display())),
+      footer-descent: 0pt,
+      background: [
+        #place(top + left, dx: side-margin, dy: 7mm,
+          a2i-header(utils.display-current-heading(depth: 2)))
+      ],
+    ),
+    config-common(
+      slide-level: 2,
+      breakable: false,
+      show-strong-with-alert: false,
+      scale-list-items: 0.93,
+      zero-margin-header: false,
+      zero-margin-footer: false,
+    ),
+    config-colors(primary: oxford-blue, neutral-lightest: white, neutral-darkest: black),
+    ..args,
+  )
+  body
 }
 
-#let slide(title, subtitle: none, text-size: 20pt, align: horizon, body) = page(
-  width: slide-width,
-  height: slide-height,
-  margin: (left: side-margin, right: side-margin, top: 39mm, bottom: 15mm),
-  header: none,
-  footer: none,
-  numbering: none,
-  background: [
-    #place(top + left, dx: side-margin, dy: 7mm, a2i-header(title, subtitle: subtitle))
-    #place(bottom + right, dx: -side-margin, dy: -5mm, context a2i-footer(counter(page).display()))
-  ],
-)[
-  #set text(size: text-size)
-  #std.align(align, body)
-]
+// Same metadata and config conventions as Touying's built-in themes.
+#let title-slide(config: (:), title-size: 36pt, ..args) = touying-slide-wrapper(self => {
+  let info = self.info + args.named()
+  touying-slide(
+    self: self,
+    config: utils.merge-dicts(
+      // This layout is positioned absolutely, so measuring flow is not useful.
+      config-common(freeze-slide-counter: true, detect-overflow: false),
+      config-page(margin: 0pt, header: none, footer: none, background: a2i-title-artwork()),
+      config,
+    ),
+    box(width: 100%, height: 100%, place(top + left, dx: side-margin, dy: 37mm,
+      a2i-title-content(
+        title: info.title,
+        subtitle: info.subtitle,
+        author: info.author,
+        affiliation: info.institution,
+        date: utils.display-info-date(self),
+        title-size: title-size,
+      ))),
+  )
+})
 
-#let closing-slide(body: [Thank you!], background: none) = page(
-  width: slide-width,
-  height: slide-height,
-  margin: 0pt,
-  header: none,
-  footer: none,
-  numbering: none,
-  fill: oxford-blue,
-  background: if background != none {
-    image(background, width: slide-width, height: slide-height, fit: "cover", alt: "Closing slide photograph")
-  },
-)[
-  #place(center + bottom, dy: -24mm, text(fill: white, size: 30pt, emph(body)))
-]
+#let focus-slide(config: (:), background: auto, foreground: white, body) = touying-slide-wrapper(self => {
+  touying-slide(
+    self: self,
+    config: utils.merge-dicts(
+      config-common(freeze-slide-counter: true, detect-overflow: false),
+      config-page(
+        margin: 0pt,
+        header: none,
+        footer: none,
+        background: none,
+        fill: if background == auto { self.colors.primary } else { background },
+      ),
+      config,
+    ),
+    box(width: 100%, height: 100%,
+      place(center + bottom, dy: -24mm, text(fill: foreground, size: 30pt, emph(body)))),
+  )
+})

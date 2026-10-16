@@ -1,15 +1,23 @@
 // Faithful conversion of beamer_temp/src/presentation.tex in beamer.zip.
-#import "a2i.typ": a2i, slide, closing-slide
+#import "@preview/touying:0.8.0": *
+#import "/a2i.typ": a2i-theme, title-slide, focus-slide
 
-#show: a2i.with(
-  title: [Research Update],
-  author: "Branton DeMoss",
-  affiliation: [DPhil Student],
-  date: [December 2021],
+#show: a2i-theme.with(
   font: sys.inputs.at("font", default: "Charter"),
+  config-common(handout: sys.inputs.at("handout", default: "false") == "true"),
+  config-info(
+    title: [Research Update],
+    author: "Branton DeMoss",
+    institution: [DPhil Student],
+    date: [December 2021],
+  ),
 )
 
-#slide("Policy Learning", text-size: 19pt)[
+#title-slide()
+
+== Policy Learning
+
+#slide(setting: body => text(size: 19pt, body))[
   One approach to learning good robotic control policies is Reinforcement Learning (RL), which learns a policy that maximises future expected rewards. Limitations include:
 
   #grid(
@@ -23,14 +31,16 @@
         - Training in simulation introduces the so-called sim2real problem.
     ],
     align(center)[
-      #image("assets/ballet.png", height: 47mm, alt: "Ballet dancer balancing on one foot")
+      #image("ballet.png", height: 47mm, alt: "Ballet dancer balancing on one foot")
       #v(3mm)
-      #image("assets/robot-sweeping.jpg", height: 40mm, alt: "Robot sweeping the floor")
+      #image("robot-sweeping.jpg", height: 40mm, alt: "Robot sweeping the floor")
     ],
   )
 ]
 
-#slide("Imitation Learning", text-size: 18.5pt)[
+== Imitation Learning
+
+#slide(setting: body => text(size: 18.5pt, body))[
   Imitation Learning (IL) is a set of learning techniques which use demonstration datasets to directly learn policies. Some flavours of IL include:
 
   - Behaviour Cloning\*
@@ -43,7 +53,9 @@
     - CQL - not exactly "imitation learning", but regularizes Q estimates outside of dataset support.
 ]
 
-#slide("Correcting Behaviour Cloning with Online Supervision", text-size: 18.5pt)[
+== Correcting Behaviour Cloning with Online Supervision
+
+#slide(setting: body => text(size: 18.5pt, body))[
   - Behaviour Cloning (BC) has a distribution shift problem:
     - If there is some error $epsilon$ in the cloned policy, then for a decision sequence with length $T$, there are $O(T^2 epsilon)$ in the induced state distribution of the learner#footnote[Ross et al. _Efficient Reductions for Imitation Learning_. PMLR 2010.].
     - Intuitively, the BC agent has not seen _its own_ induced state distribution during training, and fails to recover when it is leaving the training data support.
@@ -53,7 +65,9 @@
   - This is the DAgger framework#footnote[Ross et al. _A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning_. AISTATS 2011.]. It works, but suffers from the usual online real-world problems: expensive, potentially dangerous, and not very scalable.
 ]
 
-#slide("Proposal: Offline DAgger with World Models", text-size: 20pt)[
+== Proposal: Offline DAgger with World Models
+
+#slide(setting: body => text(size: 20pt, body))[
   - Unroll BC policy in learned world model: BC agent will encounter _its own_ induced state distribution.
   - But how do we learn recovery actions? No online human-in-the-loop.
   - Solution: Only unroll from states in the offline dataset, and treat the _state divergence_ as cost for reinforcement learning.
@@ -63,11 +77,12 @@
   - The world model should be able to learn from _any_ behavior data.
 ]
 
-#slide("Limitations and Future Work")[
-  - The behavior is totally unconditional. How can we add goal conditioning to this framework?
-  - We assume the training data is sufficient to support small deviations in the cloned behavior policy. What about in environments where state is extremely sensitive to behavior deviations? E.g. multi-agent settings
-  - Evidence that there are environments for which planning at test time greatly improves behavior, even given superhuman policies (e.g. Go). Can we learn a useful value function without rewards (Inverse RL)?
-]
+== Limitations and Future Work
+
+- The behavior is totally unconditional. How can we add goal conditioning to this framework?
+- We assume the training data is sufficient to support small deviations in the cloned behavior policy. What about in environments where state is extremely sensitive to behavior deviations? E.g. multi-agent settings
+- Evidence that there are environments for which planning at test time greatly improves behavior, even given superhuman policies (e.g. Go). Can we learn a useful value function without rewards (Inverse RL)?
+
 
 // Reserve each status label's width so leaders remain on the question's last
 // line even when a different font changes the wrapping.
@@ -79,7 +94,9 @@
   status,
 )
 
-#slide("Current Status", text-size: 19pt)[
+== Current Status
+
+#slide(setting: body => text(size: 19pt, body))[
   Many moving pieces, confirm each component working from inside out:
 
   - #progress-row([Does my policy-gradient implementation (A2C) work?], [#sym.checkmark])
@@ -90,4 +107,6 @@
   - #progress-row([Does the state divergence trick in the world model work?], [Coming Soon#super[TM]])
 ]
 
-#closing-slide(background: "assets/paintmines.jpg")
+#focus-slide(config: config-page(
+  background: image("paintmines.jpg", width: 100%, height: 100%, fit: "cover", alt: "Closing slide photograph"),
+))[Thank you!]
