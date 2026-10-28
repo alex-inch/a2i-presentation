@@ -4,9 +4,19 @@ An A2I theme for **Touying 0.8.0** and Typst 0.15.1 or later. It preserves the B
 
 An alternative **personal theme** uses the same slide layout and commands, with warm cream paper (`#f7f4eb`), charcoal ink (`#343633`), fine drawing-sheet rules, and short datum ticks. Text uses Routed Gothic, paired with Lete Sans Math. Inline code and code blocks use Iosevka. Strong text uses a muted teal accent because Routed Gothic has no bold face.
 
+## Local files
+
+Fonts, artwork, presentation media, reference PDFs, generated output, and ZIP archives are ignored by Git. After cloning, restore `assets/`, presentation images and `assets/` directories, and any reference `papers/` from a separate copy before compiling the affected slides.
+
+For the personal theme, place [Routed Gothic](https://github.com/dse/routed-gothic) regular and italic and [Lete Sans Math](https://github.com/abccsss/LeteSansMath) regular and bold in `fonts/`, together with their SIL Open Font Licenses. Create the export directories before compiling:
+
+```sh
+mkdir -p output/pdf output/html
+```
+
 ## Start a personal presentation
 
-Copy the personal starter and point Typst at the bundled fonts:
+Copy the personal starter and point Typst at the local fonts:
 
 ```sh
 cp -R presentations/personal-starter presentations/my-personal-talk
@@ -44,7 +54,7 @@ The first idea.
 
 The default font sizes, 320 × 180 mm pages, margins, slide numbering, reveals, and `title-slide` / `focus-slide` arguments follow the A2I theme. The personal title slide uses a wider text area and accepts the same optional `subtitle` and `institution` metadata. Override the typefaces with `font:`, `math-font:`, and `code-font:` in `personal-theme.with(...)`, or the corresponding `--input 'font=...'`, `--input 'math-font=...'`, and `--input 'code-font=...'` options for the starter. Add `--input handout=true` to compile a handout.
 
-The text and math font files and their licenses live in `fonts/` and are loaded with `--font-path fonts`. Code uses the installed Iosevka font, available on macOS with `brew install --cask font-iosevka`. On a machine without Iosevka, set `code-font: "DejaVu Sans Mono"` to use Typst's bundled code font. In the web app, upload `personal.typ`, `personal-style.typ`, `slide-subtitles.typ`, `auto-fit.typ`, the font files, and your presentation folder, and either supply Iosevka or override `code-font`. Set the Typst project root to this repository when using an editor.
+Keep local copies of the text and math font files and their licenses in `fonts/`, and load them with `--font-path fonts`. Code uses the installed Iosevka font, available on macOS with `brew install --cask font-iosevka`. On a machine without Iosevka, set `code-font: "DejaVu Sans Mono"` to use Typst's bundled code font. In the web app, upload `personal.typ`, `personal-style.typ`, `slide-subtitles.typ`, `auto-fit.typ`, the font files, and your presentation folder, and either supply Iosevka or override `code-font`. Set the Typst project root to this repository when using an editor.
 
 ## Start a presentation
 
@@ -231,7 +241,7 @@ To finish with a photograph, construct the image beside your presentation and pa
 - `personal.typ` and `personal-style.typ` define the alternative personal theme.
 - `slide-subtitles.typ` provides optional header subtitles for both themes.
 - `auto-fit.typ` fits overflowing slide bodies while preserving header and image alignment.
-- `fonts/` contains the personal theme's text and math fonts with their licenses.
+- `fonts/` holds local copies of the personal theme's text and math fonts with their licenses (ignored by Git).
 - `presentations/starter/` is the folder to copy for new presentations.
 - `presentations/personal-starter/` is the folder to copy for personal presentations.
 - `presentations/example/` preserves all eight slides of the original December 2021 Beamer example.
@@ -239,6 +249,6 @@ To finish with a photograph, construct the image beside your presentation and pa
 
 GOALS is removed from the working title artwork. The original `beamer.zip` is retained separately.
 
-Run `python3 scripts/check.py` to compile the presentations with default and portable fonts, check handouts and 16:9 pagination, test both copied starters, and verify reveal numbering, equation counters, footnotes, subtitles, and stable content placement in both themes. Fitting checks cover dense and sparse slides, image centring, columns and a per-slide opt-out. Personal defaults also compile with system fonts disabled to check the bundled fonts. No package files are modified.
+Once the local fonts and assets are restored, run `python3 scripts/check.py` to compile the presentations with default and portable fonts, check handouts and 16:9 pagination, test both copied starters, and verify reveal numbering, equation counters, footnotes, subtitles, and stable content placement in both themes. Fitting checks cover dense and sparse slides, image centring, columns and a per-slide opt-out. Personal defaults also compile with system fonts disabled to check the local fonts. No package files are modified.
 
 The theme uses the [Touying theme API](https://touying-typ.github.io/docs/tutorials/build-your-own-theme). The old `a2i.with(...)`, positional `slide("Title")[...]`, and `closing-slide()` API has been replaced by the configuration and heading syntax above.

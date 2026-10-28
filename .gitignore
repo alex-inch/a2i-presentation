@@ -1,2 +1,21 @@
 .DS_Store
 tmp/
+
+# Local fonts, artwork, presentation media, and reference papers.
+/fonts/
+assets/
+papers/
+*.otf
+*.ttf
+*.woff
+*.woff2
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+
+# Generated presentations and downloaded archives.
+/output/
+*.pdf
+*.zip
