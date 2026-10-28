@@ -1,8 +1,16 @@
 #import "@preview/touying:0.8.0": *
-#import "/a2i.typ": a2i-theme, title-slide, focus-slide
+#import "/a2i.typ" as a2i
+#import "/personal.typ" as personal
+#import "/slide-subtitles.typ": current-slide-subtitle
 
-#show: a2i-theme.with(
-  font: sys.inputs.at("font", default: "Charter"),
+#let personal-mode = sys.inputs.at("theme", default: "a2i") == "personal"
+#let theme = if personal-mode { personal.personal-theme } else { a2i.a2i-theme }
+#let title-slide = if personal-mode { personal.title-slide } else { a2i.title-slide }
+#let focus-slide = if personal-mode { personal.focus-slide } else { a2i.focus-slide }
+#let slide-subtitle = if personal-mode { personal.slide-subtitle } else { a2i.slide-subtitle }
+
+#show: theme.with(
+  font: sys.inputs.at("font", default: if personal-mode { "Routed Gothic" } else { "Charter" }),
   config-common(handout: sys.inputs.at("handout", default: "false") == "true"),
   config-info(title: [Reveal checks], author: [A2I]),
 )
@@ -12,6 +20,9 @@
 #set math.equation(numbering: "(1)")
 
 == Equations and references
+
+#slide-subtitle[Equation context]
+#context [#metadata(current-slide-subtitle()) <observed-subtitle>]
 
 Persistent text.#metadata(none) <persistent-anchor>
 
@@ -26,6 +37,7 @@ Revealed reference.#footnote[This reference appears after the pause.]
 == Columns
 
 #slide(composer: (1fr, 1fr))[
+  #context [#metadata(current-slide-subtitle()) <observed-subtitle>]
   Left column.
 
   #pause

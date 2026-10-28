@@ -1,8 +1,10 @@
 // A2I theme for Touying. Slide parsing, reveals, and counters belong to Touying.
 #import "@preview/touying:0.8.0": *
 #import "a2i-brand.typ": *
+#import "slide-subtitles.typ": slide-subtitle, current-slide-subtitle
+#import "auto-fit.typ": auto-fit-slide
 
-#let a2i-theme(font: "Charter", ..args, body) = {
+#let a2i-theme(font: "Charter", auto-fit: true, ..args, body) = {
   show: a2i-style.with(font: font)
   show: touying-slides.with(
     config-page(
@@ -13,12 +15,14 @@
       header: none,
       footer: context place(top + right, dy: 6mm, a2i-footer(utils.slide-counter.display())),
       footer-descent: 0pt,
-      background: [
+      background: context [
         #place(top + left, dx: side-margin, dy: 7mm,
-          a2i-header(utils.display-current-heading(depth: 2)))
+          a2i-header(utils.display-current-heading(depth: 2), subtitle: current-slide-subtitle()))
       ],
     ),
     config-common(
+      slide-fn: auto-fit-slide,
+      auto-fit: auto-fit,
       slide-level: 2,
       breakable: false,
       show-strong-with-alert: false,

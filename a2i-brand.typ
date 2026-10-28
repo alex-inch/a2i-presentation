@@ -8,6 +8,7 @@
 #let a2i-style(font: "Charter", text-size: 20pt, body) = {
   set text(font: font, size: text-size, fill: black)
   show math.equation: set text(font: "New Computer Modern Math")
+  show image: align.with(center + bottom)
   set par(justify: false, leading: 0.45em, spacing: 0.65em)
   set list(indent: 0.8em, body-indent: 0.5em, spacing: 0.45em)
   set enum(indent: 0.8em, body-indent: 0.5em, spacing: 0.45em)
@@ -17,6 +18,8 @@
 }
 
 #let a2i-header(title, subtitle: none, width: slide-width - 2 * side-margin) = block(width: width)[
+  // The header logo keeps its grid alignment rather than the slide-image default.
+  #show image: it => it
   #grid(
     columns: (1fr, 25mm),
     column-gutter: 6mm,
@@ -25,7 +28,7 @@
       #text(size: 28pt, title)
       #if subtitle != none [
         #v(1.2mm)
-        #text(size: 15pt, subtitle)
+        #text(size: 15pt, fill: rgb("67788d"), subtitle)
       ]
     ],
     logo,
@@ -37,6 +40,7 @@
 #let a2i-footer(number) = text(size: 14pt, fill: oxford-blue, number)
 
 #let a2i-title-artwork(width: slide-width, height: slide-height) = block(width: width, height: height)[
+  #show image: it => it
   #image("assets/title-background.pdf", width: width, height: height, fit: "stretch", alt: "A2I, University of Oxford and Oxford Robotics Institute title artwork")
 ]
 

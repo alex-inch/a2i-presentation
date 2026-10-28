@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the A2I Touying decks, reveal state, and copied-starter workflow."""
+"""Check both Touying themes, reveal state, and copied-starter workflows."""
 
 from pathlib import Path
 import json
@@ -14,12 +14,17 @@ EXPECTED_PAGES = {
     "starter": (5, 4),  # One pause adds a PDF page in presentation mode.
     "example": (8, 8),
     "reveals": (7, 4),
+    "personal-starter": (5, 4),
+    "personal-reveals": (7, 4),
+    "auto-fit": (7, 6),
+    "personal-auto-fit": (7, 6),
 }
 
 
 def typst(command, arguments, options):
     result = subprocess.run(
-        ["typst", command, "--root", str(ROOT), *map(str, arguments), *options],
+        ["typst", command, "--root", str(ROOT), "--font-path", str(ROOT / "fonts"),
+         *map(str, arguments), *options],
         cwd=ROOT, capture_output=True, text=True,
     )
     if result.returncode or result.stderr.strip():
@@ -74,6 +79,47 @@ def check_reveals(source, options, handout):
         options)
     if len(set(positions)) != 1:
         raise AssertionError(f"Content shifts between reveals: {positions}")
+    subtitles = evaluate(source,
+        'query(<observed-subtitle>).map(it => if it.value == none { none } else { it.value == [Equation context] })',
+        options)
+    expected = [True, None] if handout else [True, True, True, None, None]
+    if subtitles != expected:
+        raise AssertionError(f"Subtitle changed across reveals or leaked to the next slide: {subtitles}")
+
+
+def check_auto_fit(source, options, handout, destination):
+    sizes = evaluate(source,
+        '(sparse: query(<sparse-size>).map(it => it.value / 1pt), '
+        'dense: query(<dense-size>).map(it => it.value / 1pt), '
+        'header: query(<header-size>).map(it => it.value / 1pt), '
+        'fixed: query(<fixed-size>).map(it => it.value / 1pt))', options)
+    if sizes["sparse"] != [20] or sizes["fixed"] != [20]:
+        raise AssertionError(f"Sparse or opted-out text changed size: {sizes}")
+    count = 1 if handout else 2
+    if len(sizes["dense"]) != count or not all(0 < size < 20 for size in sizes["dense"]):
+        raise AssertionError(f"Dense content did not shrink: {sizes}")
+    if len(set(sizes["dense"])) != 1 or sizes["header"] != [15] * count:
+        raise AssertionError(f"Reveal or header size changed: {sizes}")
+    # The fixture's 55 mm image must stay centred while shrinking. The SVG
+    # matrix is relative to the slide body, whose width is 320 - 2 * 14 mm.
+    images = 0
+    points_per_mm = 72 / 25.4
+    for page in destination.glob("*.svg"):
+        for element in ET.parse(page).getroot().iter():
+            if element.tag.rsplit("}", 1)[-1] != "image":
+                continue
+            if abs(float(element.attrib.get("height", 0)) - 55 * points_per_mm) > 0.01:
+                continue
+            transform = re.fullmatch(r"matrix\(([^)]+)\)", element.attrib.get("transform", ""))
+            if transform is None:
+                raise AssertionError("Fitted image has no scaling matrix")
+            a, _, _, _, x, _ = map(float, transform.group(1).replace(",", " ").split())
+            centre = x + a * float(element.attrib["width"]) / 2
+            if abs(centre - 292 * points_per_mm / 2) > 0.1:
+                raise AssertionError(f"Fitted image lost its centre alignment: {centre}")
+            images += 1
+    if images != count:
+        raise AssertionError(f"Expected {count} fitted images, got {images}")
 
 
 def main():
@@ -85,6 +131,9 @@ def main():
         if not p.parent.name.startswith(".")
     }
     sources["reveals"] = ROOT / "tests" / "reveals.typ"
+    sources["personal-reveals"] = ROOT / "tests" / "reveals.typ"
+    sources["auto-fit"] = ROOT / "tests" / "auto-fit.typ"
+    sources["personal-auto-fit"] = ROOT / "tests" / "auto-fit.typ"
     with tempfile.TemporaryDirectory(prefix="a2i-check-") as temporary:
         temporary = Path(temporary)
         for font_mode, font_options in (
@@ -95,21 +144,30 @@ def main():
                 mode = f"{font_mode}-{'handout' if handout else 'presentation'}"
                 options = [*font_options, "--input", f"handout={str(handout).lower()}"]
                 for name, source in sources.items():
+                    deck_options = options.copy()
+                    if name.startswith("personal-"):
+                        deck_options += ["--input", "theme=personal"]
+                        if font_mode == "default":
+                            # Exercise the bundled faces without installed fonts.
+                            deck_options += ["--ignore-system-fonts"]
                     destination = temporary / f"{mode}-{name}"
                     destination.mkdir()
                     expected = EXPECTED_PAGES.get(name, (None, None))[int(handout)]
-                    count = check_deck(name, source, expected, options, destination)
-                    if name == "reveals":
-                        check_reveals(source, options, handout)
+                    count = check_deck(name, source, expected, deck_options, destination)
+                    if name in ("reveals", "personal-reveals"):
+                        check_reveals(source, deck_options, handout)
+                    if name in ("auto-fit", "personal-auto-fit"):
+                        check_auto_fit(source, deck_options, handout, destination)
                     print(f"PASS {name}: {count} pages, 16:9, no warnings ({mode})", flush=True)
 
-            with tempfile.TemporaryDirectory(prefix=".starter-copy-", dir=ROOT / "presentations") as copied:
-                copied = Path(copied)
-                shutil.copytree(ROOT / "presentations" / "starter", copied, dirs_exist_ok=True)
-                destination = temporary / f"{font_mode}-copied-starter"
-                destination.mkdir()
-                check_deck("copied-starter", copied / "starter.typ", 5, font_options, destination)
-                print(f"PASS copied starter ({font_mode})", flush=True)
+            for starter in ("starter", "personal-starter"):
+                with tempfile.TemporaryDirectory(prefix=".starter-copy-", dir=ROOT / "presentations") as copied:
+                    copied = Path(copied)
+                    shutil.copytree(ROOT / "presentations" / starter, copied, dirs_exist_ok=True)
+                    destination = temporary / f"{font_mode}-copied-{starter}"
+                    destination.mkdir()
+                    check_deck("copied-starter", copied / "starter.typ", 5, font_options, destination)
+                    print(f"PASS copied {starter} ({font_mode})", flush=True)
 
 
 if __name__ == "__main__":
