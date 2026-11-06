@@ -1,19 +1,7 @@
 #import "@preview/touying:0.8.0": *
-#import "/personal.typ": focus-slide, personal-theme, slide-subtitle, title-slide
-#show image: align.with(center + bottom)
-#show: personal-theme.with(
-  font: sys.inputs.at("font", default: "Routed Gothic"),
-  math-font: sys.inputs.at("math-font", default: "Lete Sans Math"),
-  config-common(handout: sys.inputs.at("handout", default: "false") == "true"),
-  config-info(
-    title: [Supervision meeting],
-    subtitle: [Research progress and discussion],
-    author: [Alex Inch],
-    date: [28 October 2026],
-  ),
-)
+#import "/personal.typ": slide-subtitle, title-slide
 
-#title-slide()
+#title-slide(date: [28 October 2026])
 
 == World Models Bootcamp
 #slide-subtitle[Implementing and training Dreamer]
