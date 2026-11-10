@@ -18,13 +18,15 @@ EXPECTED_PAGES = {
     "personal-reveals": (7, 4),
     "auto-fit": (7, 6),
     "personal-auto-fit": (7, 6),
+    "title-slides": (7, 7),
+    "personal-title-slides": (7, 7),
+    "supervision-meetings": (16, 13),
 }
 
 
 def typst(command, arguments, options):
     result = subprocess.run(
-        ["typst", command, "--root", str(ROOT), "--font-path", str(ROOT / "fonts"),
-         *map(str, arguments), *options],
+        ["typst", command, "--root", str(ROOT), *map(str, arguments), *options],
         cwd=ROOT, capture_output=True, text=True,
     )
     if result.returncode or result.stderr.strip():
@@ -122,6 +124,24 @@ def check_auto_fit(source, options, handout, destination):
         raise AssertionError(f"Expected {count} fitted images, got {images}")
 
 
+def check_titles(source, options):
+    text = evaluate(source,
+        'query(<observed-text>).map(it => (page: it.location().page(), text: it.value))', options)
+    def on_page(page):
+        return " ".join(it["text"] for it in text if it["page"] == page)
+    for page in (1, 5):
+        if not all(value in on_page(page) for value in ("Default title", "Default author", "Default date")):
+            raise AssertionError(f"Default title metadata missing on page {page}")
+    if not all(value in on_page(3) for value in ("Second meeting", "Another author", "4 November 2026")):
+        raise AssertionError("Repeated title did not use its local metadata")
+    if "Default date" in on_page(7) or "2026" not in on_page(7):
+        raise AssertionError("Datetime title override was not formatted")
+    numbers = evaluate(source,
+        'query(<pdfpc>).filter(it => it.value.t == "LogicalSlide").map(it => it.value.v)', options)
+    if numbers != [1, 1, 1, 2, 2, 3, 3]:
+        raise AssertionError(f"Repeated titles changed content slide numbering: {numbers}")
+
+
 def main():
     version = subprocess.run(["typst", "--version"], capture_output=True, text=True, check=True)
     print(version.stdout.strip(), flush=True)
@@ -130,44 +150,46 @@ def main():
         for p in sorted((ROOT / "presentations").glob("*/*.typ"))
         if not p.parent.name.startswith(".")
     }
+    # Prefer the deck entry point over included meeting fragments.
+    for name, source in sources.items():
+        sources[name] = next(
+            (source.parent / filename for filename in ("master.typ", "starter.typ")
+             if (source.parent / filename).is_file()), source)
     sources["reveals"] = ROOT / "tests" / "reveals.typ"
     sources["personal-reveals"] = ROOT / "tests" / "reveals.typ"
     sources["auto-fit"] = ROOT / "tests" / "auto-fit.typ"
     sources["personal-auto-fit"] = ROOT / "tests" / "auto-fit.typ"
+    sources["title-slides"] = ROOT / "tests" / "title-slides.typ"
+    sources["personal-title-slides"] = ROOT / "tests" / "title-slides.typ"
     with tempfile.TemporaryDirectory(prefix="a2i-check-") as temporary:
         temporary = Path(temporary)
-        for font_mode, font_options in (
-            ("default", []),
-            ("portable", ["--ignore-system-fonts", "--input", "font=Libertinus Serif"]),
-        ):
-            for handout in (False, True):
-                mode = f"{font_mode}-{'handout' if handout else 'presentation'}"
-                options = [*font_options, "--input", f"handout={str(handout).lower()}"]
-                for name, source in sources.items():
-                    deck_options = options.copy()
-                    if name.startswith("personal-"):
-                        deck_options += ["--input", "theme=personal"]
-                        if font_mode == "default":
-                            # Exercise the bundled faces without installed fonts.
-                            deck_options += ["--ignore-system-fonts"]
-                    destination = temporary / f"{mode}-{name}"
-                    destination.mkdir()
-                    expected = EXPECTED_PAGES.get(name, (None, None))[int(handout)]
-                    count = check_deck(name, source, expected, deck_options, destination)
-                    if name in ("reveals", "personal-reveals"):
-                        check_reveals(source, deck_options, handout)
-                    if name in ("auto-fit", "personal-auto-fit"):
-                        check_auto_fit(source, deck_options, handout, destination)
-                    print(f"PASS {name}: {count} pages, 16:9, no warnings ({mode})", flush=True)
+        for handout in (False, True):
+            mode = "handout" if handout else "presentation"
+            options = ["--input", f"handout={str(handout).lower()}"]
+            for name, source in sources.items():
+                deck_options = options.copy()
+                if name.startswith("personal-"):
+                    deck_options += ["--input", "theme=personal"]
+                destination = temporary / f"{mode}-{name}"
+                destination.mkdir()
+                expected = EXPECTED_PAGES.get(name, (None, None))[int(handout)]
+                count = check_deck(name, source, expected, deck_options, destination)
+                if name in ("reveals", "personal-reveals"):
+                    check_reveals(source, deck_options, handout)
+                if name in ("auto-fit", "personal-auto-fit"):
+                    check_auto_fit(source, deck_options, handout, destination)
+                if name in ("title-slides", "personal-title-slides"):
+                    check_titles(source, deck_options)
+                print(f"PASS {name}: {count} pages, 16:9, no warnings ({mode})", flush=True)
 
-            for starter in ("starter", "personal-starter"):
-                with tempfile.TemporaryDirectory(prefix=".starter-copy-", dir=ROOT / "presentations") as copied:
-                    copied = Path(copied)
-                    shutil.copytree(ROOT / "presentations" / starter, copied, dirs_exist_ok=True)
-                    destination = temporary / f"{font_mode}-copied-{starter}"
-                    destination.mkdir()
-                    check_deck("copied-starter", copied / "starter.typ", 5, font_options, destination)
-                    print(f"PASS copied {starter} ({font_mode})", flush=True)
+        for starter in ("starter", "personal-starter"):
+            with tempfile.TemporaryDirectory(prefix=".starter-copy-", dir=ROOT / "presentations") as copied:
+                copied = Path(copied)
+                shutil.copytree(ROOT / "presentations" / starter, copied, dirs_exist_ok=True)
+                destination = temporary / f"copied-{starter}"
+                destination.mkdir()
+                check_deck("copied-starter", copied / "starter.typ", 5, [], destination)
+                print(f"PASS copied {starter}", flush=True)
 
 
 if __name__ == "__main__":

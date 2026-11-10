@@ -1,5 +1,5 @@
 #import "@preview/touying:0.8.0": *
-#import "/personal.typ": personal-theme, title-slide, focus-slide, slide-subtitle
+#import "/themes/personal.typ": personal-theme, title-slide, focus-slide, slide-subtitle
 
 #show: personal-theme.with(
   font: sys.inputs.at("font", default: "Routed Gothic"),

@@ -1,5 +1,5 @@
 #import "@preview/touying:0.8.0": *
-#import "/personal.typ": slide-subtitle, title-slide
+#import "/themes/personal.typ": slide-subtitle, title-slide
 
 #title-slide(date: [28 October 2026])
 

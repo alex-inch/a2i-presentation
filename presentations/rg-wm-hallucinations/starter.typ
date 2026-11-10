@@ -1,5 +1,5 @@
 #import "@preview/touying:0.8.0": *
-#import "/a2i.typ": a2i-theme, focus-slide, title-slide
+#import "/themes/a2i.typ": a2i-theme, focus-slide, title-slide
 
 // Presentation metadata uses Touying's config-info.
 // For a portable font: font: "Libertinus Serif", or --input font="Libertinus Serif".

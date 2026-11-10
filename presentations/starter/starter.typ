@@ -1,5 +1,5 @@
 #import "@preview/touying:0.8.0": *
-#import "/a2i.typ": a2i-theme, title-slide, focus-slide, slide-subtitle
+#import "/themes/a2i.typ": a2i-theme, title-slide, focus-slide, slide-subtitle
 
 #show: a2i-theme.with(
   font: sys.inputs.at("font", default: "Charter"),

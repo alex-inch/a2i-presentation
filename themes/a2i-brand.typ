@@ -3,7 +3,7 @@
 #let slide-width = 320mm
 #let slide-height = 180mm
 #let side-margin = 14mm
-#let logo = image("assets/a2i-logo.png", alt: "Applied Artificial Intelligence Lab, Oxford Robotics Institute")
+#let logo = image("/assets/a2i-logo.png", alt: "Applied Artificial Intelligence Lab, Oxford Robotics Institute")
 
 #let a2i-style(font: "Charter", text-size: 20pt, body) = {
   set text(font: font, size: text-size, fill: black)
@@ -41,7 +41,7 @@
 
 #let a2i-title-artwork(width: slide-width, height: slide-height) = block(width: width, height: height)[
   #show image: it => it
-  #image("assets/title-background.pdf", width: width, height: height, fit: "stretch", alt: "A2I, University of Oxford and Oxford Robotics Institute title artwork")
+  #image("/assets/title-background.pdf", width: width, height: height, fit: "stretch", alt: "A2I, University of Oxford and Oxford Robotics Institute title artwork")
 ]
 
 #let a2i-title-content(title: [], subtitle: none, author: [], affiliation: [], date: [], title-size: 36pt) = block(width: 145mm)[

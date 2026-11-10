@@ -1,7 +1,7 @@
 #import "@preview/touying:0.8.0": *
-#import "/a2i.typ" as a2i
-#import "/personal.typ" as personal
-#import "/slide-subtitles.typ": current-slide-subtitle
+#import "/themes/a2i.typ" as a2i
+#import "/themes/personal.typ" as personal
+#import "/themes/slide-subtitles.typ": current-slide-subtitle
 
 #let personal-mode = sys.inputs.at("theme", default: "a2i") == "personal"
 #let theme = if personal-mode { personal.personal-theme } else { a2i.a2i-theme }

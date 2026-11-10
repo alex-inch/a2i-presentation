@@ -1,6 +1,6 @@
-// Faithful conversion of beamer_temp/src/presentation.tex in beamer.zip.
+// Faithful conversion of the original Beamer presentation.tex.
 #import "@preview/touying:0.8.0": *
-#import "/a2i.typ": a2i-theme, title-slide, focus-slide
+#import "/themes/a2i.typ": a2i-theme, title-slide, focus-slide
 
 #show: a2i-theme.with(
   font: sys.inputs.at("font", default: "Charter"),
