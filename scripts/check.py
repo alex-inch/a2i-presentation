@@ -87,6 +87,13 @@ def check_reveals(source, options, handout):
     expected = [True, None] if handout else [True, True, True, None, None]
     if subtitles != expected:
         raise AssertionError(f"Subtitle changed across reveals or leaked to the next slide: {subtitles}")
+    sources = evaluate(source,
+        'query(<observed-sources>).map(it => if it.value == [] { none } '
+        'else { it.value == (link("https://example.com/first")[First source], '
+        '[Second source]).join([; ]) })',
+        options)
+    if sources != expected:
+        raise AssertionError(f"Sources changed across reveals or leaked to the next slide: {sources}")
 
 
 def check_auto_fit(source, options, handout, destination):

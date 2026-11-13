@@ -262,6 +262,28 @@ Change the title-slide font size directly:
 
 The default is 36pt. The title accepts ordinary styled Typst content, and `config-info` also supports an optional `subtitle`.
 
+For source attribution, import `slide-source` from either theme and call it on
+the relevant slide:
+
+```typst
+#import "/themes/a2i.typ": a2i-theme, title-slide, slide-source
+
+// After your theme setup:
+== Results
+
+Your slide content.
+
+#slide-source[#link("https://example.com/paper")[Author et al., Paper title, Fig. 3]]
+```
+
+Sources appear at the bottom left in muted 11pt text, on the same baseline as
+the slide number. They take no space in the body. Multiple calls join with
+semicolons, and long attributions wrap upward while keeping the number fixed.
+Sources repeat across reveals and do not carry over to the next slide. Place
+the call inside an explicit `#slide[...]` wrapper when using one. Title and
+focus slides continue to hide the footer. Use ordinary `#footnote[...]` for
+explanatory notes that need a marker in the content.
+
 Body text defaults to 20pt. **Both themes automatically shrink overflowing slide content to fit.** Write ordinary `== Heading` slides as before; no fitting wrapper is needed. Text and equations shrink and reflow, and images scale down while keeping their bottom-centre alignment. Content that already fits retains its normal size. Headers, slide subtitles, footnote entries, title slides and focus slides keep their own sizing.
 
 Disable automatic fitting for a whole deck with `auto-fit: false` in `a2i-theme.with(...)` or `personal-theme.with(...)`. To disable it for one slide:
@@ -321,6 +343,7 @@ To finish with a photograph, construct the image beside your presentation and pa
 - `themes/a2i-brand.typ` contains the colours, dimensions, typography, and visual components.
 - `themes/personal.typ` and `themes/personal-style.typ` define the alternative personal theme.
 - `themes/slide-subtitles.typ` provides optional header subtitles for both themes.
+- `themes/slide-sources.typ` provides optional footer attributions for both themes.
 - `themes/auto-fit.typ` fits overflowing slide bodies while preserving header and image alignment.
 - `presentations/starter/` is the folder to copy for new presentations.
 - `presentations/personal-starter/` is the folder to copy for personal presentations.

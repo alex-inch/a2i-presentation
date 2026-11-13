@@ -2,6 +2,7 @@
 #import "@preview/touying:0.8.0": *
 #import "personal-style.typ": *
 #import "slide-subtitles.typ": slide-subtitle, current-slide-subtitle
+#import "slide-sources.typ": slide-source, current-slide-sources
 #import "auto-fit.typ": auto-fit-slide
 
 #let personal-theme(font: "Routed Gothic", math-font: "Lete Sans Math", code-font: "Iosevka", auto-fit: true, ..args, body) = {
@@ -13,7 +14,8 @@
       margin: (left: side-margin, right: side-margin, top: 44mm, bottom: 15mm),
       fill: paper,
       header: none,
-      footer: context place(top + right, dy: 6mm, personal-footer(utils.slide-counter.display())),
+      footer: context place(top + left, dy: 6mm,
+        personal-footer(utils.slide-counter.display(), sources: current-slide-sources())),
       footer-descent: 0pt,
       background: context [
         #place(top + left, dx: side-margin, dy: 7mm,

@@ -1,4 +1,5 @@
 // Drawing-sheet typography and layout for the personal Touying theme.
+#import "slide-sources.typ": source-footer
 #let paper = rgb("f7f4eb")
 #let ink = rgb("343633")
 #let muted-ink = rgb("73756c")
@@ -41,7 +42,9 @@
   #sheet-rule(width: width, color: ink)
 ]
 
-#let personal-footer(number) = text(size: 14pt, fill: muted-ink, number)
+#let personal-footer(number, sources: []) = source-footer(
+  number, sources: sources, source-fill: muted-ink, number-fill: muted-ink,
+)
 
 #let personal-title-sheet(width: slide-width, height: slide-height, color: rule-ink) = block(width: width, height: height)[
   #place(top + left, dx: side-margin, dy: 14mm, sheet-rule(width: width - 2 * side-margin, color: color))

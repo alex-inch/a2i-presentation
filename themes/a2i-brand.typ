@@ -1,4 +1,5 @@
 // Shared visual components for the A2I Touying theme.
+#import "slide-sources.typ": source-footer
 #let oxford-blue = rgb("002147")
 #let slide-width = 320mm
 #let slide-height = 180mm
@@ -37,7 +38,9 @@
   #line(length: 100%, stroke: 0.8pt + oxford-blue)
 ]
 
-#let a2i-footer(number) = text(size: 14pt, fill: oxford-blue, number)
+#let a2i-footer(number, sources: []) = source-footer(
+  number, sources: sources, source-fill: rgb("67788d"), number-fill: oxford-blue,
+)
 
 #let a2i-title-artwork(width: slide-width, height: slide-height) = block(width: width, height: height)[
   #show image: it => it
