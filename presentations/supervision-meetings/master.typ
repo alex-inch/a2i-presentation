@@ -1,23 +1,22 @@
-// Master supervision deck. Append each new meeting below to keep the shared URL fixed.
-#import "@preview/touying:0.8.0": *
-#import "/themes/personal.typ": personal-theme
+// Import each meeting's unstyled slides so the theme and counters apply once.
+#import "/themes/supervision.typ": supervision-theme
 
-#show: personal-theme.with(
-  font: sys.inputs.at("font", default: "Routed Gothic"),
-  math-font: sys.inputs.at("math-font", default: "Lete Sans Math"),
-  config-common(handout: sys.inputs.at("handout", default: "false") == "true"),
-  config-info(
-    title: [Supervision meeting],
-    subtitle: [Research progress and discussion],
-    author: [Alex Inch],
-  ),
-)
+#show: supervision-theme
 
-// compile.sh supplies a meeting filename when building a single dated file.
+// Optional compatibility entry point for selecting a single meeting.
 #let meeting = sys.inputs.at("meeting", default: none)
 #if meeting != none {
-  include meeting
+  import meeting as selected
+  selected.slides
 } else {
-  include "nov_4.typ"
-  include "oct_28.typ"
+  import "dec_2.typ" as dec-2
+  import "nov_25.typ" as nov-25
+  import "nov_18.typ" as nov-18
+  import "nov_4.typ" as nov-4
+  import "oct_28.typ" as oct-28
+  dec-2.slides
+  nov-25.slides
+  nov-18.slides
+  nov-4.slides
+  oct-28.slides
 }

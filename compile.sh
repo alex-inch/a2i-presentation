@@ -85,17 +85,6 @@ fi
 OUTPUT_PATH="$ROOT_DIR/output/$FORMAT/$NAME.$FORMAT"
 COMPILER_OPTIONS=(--root "$ROOT_DIR")
 
-# Apply the shared theme when compiling an individual supervision meeting.
-if [[ "$SOURCE_DIR" == "$ROOT_DIR/presentations/supervision-meetings" && "$SOURCE_FILE" != "master.typ" ]]; then
-  SOURCE_PATH="$SOURCE_DIR/master.typ"
-  if [[ "$FORMAT" == "html" ]]; then
-    SYS_INPUTS="$(python3 -c 'import json, sys; print(json.dumps({"meeting": sys.argv[1]}))' "$SOURCE_FILE")"
-    COMPILER_OPTIONS+=(--sys-inputs "$SYS_INPUTS")
-  else
-    COMPILER_OPTIONS+=(--input "meeting=$SOURCE_FILE")
-  fi
-fi
-
 if ! command -v "$COMPILER" >/dev/null 2>&1; then
   printf 'Required command not found: %s\n' "$COMPILER" >&2
   exit 1

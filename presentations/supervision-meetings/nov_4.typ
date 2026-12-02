@@ -1,6 +1,11 @@
 #import "@preview/touying:0.8.0": *
 #import "/themes/personal.typ": slide-subtitle, title-slide
+#import "/themes/supervision.typ": supervision-theme
 
+#show: supervision-theme
+
+// The master imports this content without the standalone show rule.
+#let slides = [
 #title-slide(date: [4 November 2026])
 
 == Last Week
@@ -54,3 +59,6 @@ Improved training speed
     - Test on Frank - do we struggle due to low resolution of the depth camera?
   - Start coming up with approach
     - Test some policy training in sim?
+]
+
+#slides

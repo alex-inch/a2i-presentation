@@ -21,6 +21,9 @@ EXPECTED_PAGES = {
     "title-slides": (7, 7),
     "personal-title-slides": (7, 7),
     "supervision-meetings": (16, 13),
+    "meeting-oct_28": (9, 7),
+    "meeting-nov_4": (7, 6),
+    "meeting-nov_18": (7, 6),
 }
 
 
@@ -149,6 +152,22 @@ def check_titles(source, options):
         raise AssertionError(f"Repeated titles changed content slide numbering: {numbers}")
 
 
+def check_supervision(source, options, handout):
+    expression = 'query(<pdfpc>).filter(it => it.value.t == "LogicalSlide").map(it => it.value.v)'
+    numbers = evaluate(source, expression, options)
+    expected = ([1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10, 11] if handout else
+                [1, 1, 2, 2, 3, 4, 5, 5, 6, 7, 7, 8, 9, 9, 10, 11])
+    if numbers != expected:
+        raise AssertionError(f"Combined meeting numbering changed: {numbers}")
+    for meeting in source.parent.glob("*.typ"):
+        if meeting.name == "master.typ":
+            continue
+        standalone = evaluate(meeting, expression, options)
+        selected = evaluate(source, expression, options + ["--input", f"meeting={meeting.name}"])
+        if standalone != selected:
+            raise AssertionError(f"{meeting.name}: standalone and master numbering differ")
+
+
 def main():
     version = subprocess.run(["typst", "--version"], capture_output=True, text=True, check=True)
     print(version.stdout.strip(), flush=True)
@@ -168,6 +187,9 @@ def main():
     sources["personal-auto-fit"] = ROOT / "tests" / "auto-fit.typ"
     sources["title-slides"] = ROOT / "tests" / "title-slides.typ"
     sources["personal-title-slides"] = ROOT / "tests" / "title-slides.typ"
+    for meeting in (ROOT / "presentations" / "supervision-meetings").glob("*.typ"):
+        if meeting.name != "master.typ":
+            sources[f"meeting-{meeting.stem}"] = meeting
     with tempfile.TemporaryDirectory(prefix="a2i-check-") as temporary:
         temporary = Path(temporary)
         for handout in (False, True):
@@ -187,6 +209,8 @@ def main():
                     check_auto_fit(source, deck_options, handout, destination)
                 if name in ("title-slides", "personal-title-slides"):
                     check_titles(source, deck_options)
+                if name == "supervision-meetings":
+                    check_supervision(source, deck_options, handout)
                 print(f"PASS {name}: {count} pages, 16:9, no warnings ({mode})", flush=True)
 
         for starter in ("starter", "personal-starter"):

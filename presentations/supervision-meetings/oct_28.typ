@@ -1,6 +1,11 @@
 #import "@preview/touying:0.8.0": *
 #import "/themes/personal.typ": slide-subtitle, title-slide
+#import "/themes/supervision.typ": supervision-theme
 
+#show: supervision-theme
+
+// The master imports this content without the standalone show rule.
+#let slides = [
 #title-slide(date: [28 October 2026])
 
 == World Models Bootcamp
@@ -81,3 +86,6 @@ Because you're co-training everything, the models have to learn to predict the r
     - Test on Frank - do we struggle due to low resolution of the depth camera?
   - Start coming up with approach
     - Test some policy training in sim?
+]
+
+#slides

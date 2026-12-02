@@ -148,32 +148,55 @@ Open `output/html/supervision-meetings.html` in a browser. The HTML embeds the s
 
 ## One supervision deck and a stable sharing link
 
-`presentations/supervision-meetings/master.typ` configures the theme and shared metadata once, then combines the dated meetings using Typst's native `include`:
+`themes/supervision.typ` defines the shared theme and metadata. Each dated meeting applies that setup for standalone viewing and exports its unstyled content as `slides`:
 
 ```typst
-#let meeting = sys.inputs.at("meeting", default: none)
-#if meeting != none {
-  include meeting
-} else {
-  include "oct_28.typ"
-  include "nov_4.typ"
-}
+#import "@preview/touying:0.8.0": *
+#import "/themes/personal.typ": slide-subtitle, title-slide
+#import "/themes/supervision.typ": supervision-theme
+
+#show: supervision-theme
+
+#let slides = [
+#title-slide(date: [18 November 2026])
+
+== Progress this week
+Your content.
+]
+
+#slides
 ```
 
-Each dated file imports the helpers it uses and contains ordinary, unwrapped Typst markup: a dated `#title-slide(...)`, then `==` headings and content. To add a meeting, copy a dated file, update its date and content, then append `include "nov_11.typ"` to the `else` branch in `master.typ`. Build the complete deck with `./compile.sh supervision-meetings` (or add `pdf`).
+Edit the headings and content inside `#let slides = [...]`. Open the dated file directly in Helix to see that meeting as slides in Tinymist's live preview. Keep the editor's Typst project root pointed at this repository; no pinned main file or meeting input is needed.
 
-To build just one meeting with the same theme, pass its file to the script:
+The master applies the shared setup once and imports each meeting's `slides` export, keeping numbering continuous across meetings:
+
+```typst
+#import "/themes/supervision.typ": supervision-theme
+#show: supervision-theme
+
+#import "nov_4.typ" as nov-4
+#import "oct_28.typ" as oct-28
+#nov-4.slides
+#oct-28.slides
+```
+
+To add a meeting, copy a dated file and update its date and content. When it is ready for the combined deck, add its import and `.slides` expression to the `else` branch in `master.typ`. Build the complete deck with `./compile.sh supervision-meetings` (or add `pdf`).
+
+To build just one meeting, pass its file to the script:
 
 ```sh
-./compile.sh supervision-meetings/nov_4.typ
-./compile.sh supervision-meetings/nov_4.typ pdf
+./compile.sh supervision-meetings/nov_18.typ
+./compile.sh supervision-meetings/nov_18.typ pdf
 ```
 
-These write `output/html/nov_4.html` and `output/pdf/nov_4.pdf`. The script compiles `master.typ` with a `meeting` input selecting that file, so there is no duplicated theme setup in the dated files. Within the supervision folder, the equivalent commands are `../../compile.sh nov_4.typ` and `../../compile.sh master.typ`. For direct Typst compilation or watching an individual meeting, use the master as the entry point, for example:
+These compile the dated file directly and write `output/html/nov_18.html` and `output/pdf/nov_18.pdf`. Within the supervision folder, the equivalent commands are `../../compile.sh nov_18.typ` and `../../compile.sh master.typ`. For direct watching from the repository root:
 
 ```sh
-typst watch --root . --input meeting=nov_4.typ presentations/supervision-meetings/master.typ output/pdf/nov_4.pdf
+typst watch --root . presentations/supervision-meetings/nov_18.typ output/pdf/nov_18.pdf
 ```
+
+The master still accepts `--input meeting=nov_18.typ` for compatibility with existing commands.
 
 Both themes let you insert a title slide anywhere, with metadata for that slide:
 
